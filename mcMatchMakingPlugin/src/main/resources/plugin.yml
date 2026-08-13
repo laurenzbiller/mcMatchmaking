@@ -1,0 +1,11 @@
+name: mcMatchMakingPlugin
+version: '${version}'
+
+main: de.biller.mcMatchMakingPlugin.Main
+api-version: '26.2'
+load: POSTWORLD
+
+commands:
+  registerUUID:
+    description: Verknüpfe die Mojand UUID des Spielers mti seinem User Account
+    usage: /registerUUID <token>

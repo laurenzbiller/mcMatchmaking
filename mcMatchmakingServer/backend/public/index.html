@@ -1,0 +1,186 @@
+<!doctype html>
+<html>
+    <head>
+        <title>MC Matchmaking</title>
+    </head>
+    <body>
+        <style>
+        </style>
+
+        <div
+            style="
+                height: 100vh;
+                width: 100vw;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            "
+        >
+            <h2 style="margin-top: 20vh;">MC Matchmaking</h2>
+
+            <button style="width: 200px; height: 35px;" id="matchmakingButtonElement" onclick="startMatchmaking()">
+                Matchmaking
+            </button>
+            <p id="otherGuyUsernameElement">Other Guy</p>
+
+            <div>
+                <p>Player is:</p>
+                <p id="playerActivityTextElement" style="color: red">OFFLINE</p>
+            </div>
+
+            <p id="lostServerConnectionElement" style="display: none; margin-right: 5px; color: red;">Verbindung zum Server verloren!</p>
+
+            <div id="registerMojangUUIDElement" hidden>
+                <p id="registerMojangUUIDTextElement"></p>
+                <button
+                    id="copyGameCommandButtonElement"
+                    onclick="copyGameCommand()"
+                >
+                    Copy
+                </button>
+            </div>
+        </div>
+
+        <script>
+            let player = undefined;
+            let playerOnline = false;
+
+            const matchmakingButton = document.getElementById(
+                "matchmakingButtonElement",
+            );
+            const otherGuyUsernameParagraph = document.getElementById(
+                "otherGuyUsernameElement",
+            );
+            const registerMojangUUID = document.getElementById(
+                "registerMojangUUIDElement",
+            );
+            const registerMojangUUIDText = document.getElementById(
+                "registerMojangUUIDTextElement",
+            );
+            const copyGameCommandButton = document.getElementById(
+                "copyGameCommandButtonElement",
+            );
+            const playerActivityText = document.getElementById(
+                "playerActivityTextElement",
+            );
+            const lostServerConnection = document.getElementById(
+              "lostServerConnectionElement",
+            );
+
+
+            async function checkPlayerId() {
+                const resp = await fetch("/api/frontend/getPlayer");
+                if (resp.status == 200) {
+                    player = await resp.json();
+                    firstLoad();
+                } else {
+                    document.cookie = `playerId=; path=`;
+                    document.location = "/login.html";
+                }
+            }
+
+            async function firstLoad() {
+                // Accept Server Events
+                startEventStream();
+
+                // Check if game for player is available
+                const playerGame = await getActivePlayerGame();
+                if (playerGame) {
+                    otherGuyUsernameParagraph.innerText = playerGame;
+                    matchmakingButton.hidden = true;
+                }
+
+                // Check if MojangUUID is connected
+                if (!player.mojangUUID) {
+                    const resp = await fetch(
+                        "/api/frontend/createTmpLinkToken",
+                    );
+                    const tmpToken = await resp.json();
+
+                    registerMojangUUIDText.innerText = "/register " + tmpToken;
+                    registerMojangUUID.hidden = false;
+                }
+
+                // CHeck if Player in online
+                const resp = await fetch("/api/frontend/getPlayerActivity");
+                if (await resp.json()) {
+                    playerActivityText.innerText = "ONLINE";
+                    playerActivityText.style.color = "lightgreen";
+                    playerOnline = true;
+                }
+            }
+
+            async function startMatchmaking() {
+                /* if (!playerOnline) return; */
+                const resp = await fetch("/api/frontend/enterQueue", {
+                    method: "POST",
+                });
+                if (resp.ok) {
+                    matchmakingButton.hidden = true;
+                }
+            }
+
+            function startEventStream() {
+                eventStream = new EventSource("/api/frontend/eventStream");
+                eventStream.onerror = (e) => {
+                  lostServerConnection.style.display = "flex";
+                }
+                eventStream.onmessage = async (e) => {
+                    if (e.data.startsWith("UPDATE:")) {
+                        switch (e.data.split(":")[1]) {
+                            case "MATCH_FOUND": {
+                                console.log("MATCH_FOUND");
+                                const playerGame = await getActivePlayerGame();
+                                otherGuyUsernameParagraph.innerText =
+                                  "match found";
+                                break;
+                            }
+                            case "MATCH_STARTED": {
+                              otherGuyUsernameParagraph.innerText = "match started";
+                            }
+                            case "MATCH_FINISHED": {
+                              otherGuyUsernameParagraph.innerText = "";
+                              matchmakingButton.hidden = false;
+                            }
+                            case "PLAYER_OFFLINE": {
+                                playerActivityText.innerText = "OFFLINE";
+                                playerActivityText.style.color = "red";
+                                playerOnline = false;
+                                break;
+                            }
+                            case "PLAYER_ONLINE": {
+                                playerActivityText.innerText = "ONLINE";
+                                playerActivityText.style.color = "lightgreen";
+                                playerOnline = true;
+                                break;
+                            }
+                        }
+                    }
+                };
+            }
+
+            async function getActivePlayerGame() {
+                const resp = await fetch("/api/frontend/activePlayerGame", {
+                    credentials: "include",
+                });
+                return await resp.json();
+            }
+
+            function copyGameCommand() {
+                navigator.clipboard
+                    .writeText(registerMojangUUIDText.innerText)
+                    .then(
+                        () => {
+                            copyGameCommandButton.innerText = "Copied!";
+                        },
+                        () => {
+                            /* clipboard write failed */
+                        },
+                    );
+            }
+
+            let eventStream = undefined;
+            checkPlayerId();
+        </script>
+    </body>
+</html>

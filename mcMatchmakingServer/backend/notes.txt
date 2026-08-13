@@ -1,0 +1,10 @@
+Verbesserungen:
+- Routes wirklich auf Datein verlgen (api, frontend, ws etc)
+- Game irgendwann löschen oder auf archived oder sowas stellen damit kein player stuck in einer loop ist
+
+Nächster Schritt:
+- Wenn frontend infos anfrägt, prüfen ob spieler diese infos überhaupt sehen darf
+- React Frontend bauen
+  + JWT Token
+  (Auch wenn es nicht so viel bock macht, man muss auch shit machen der nicht 100% spas macht)
+- Player Activity broken manchmal

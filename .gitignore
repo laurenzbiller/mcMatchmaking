@@ -1,0 +1,134 @@
+########################################
+# mcMatchmaking – Root .gitignore
+# Deckt alle drei Teilprojekte ab:
+#   - mcMatchMakingPlugin (Java / Maven)
+#   - mcMatchmakingServer/backend (Node.js / TypeScript)
+#   - mcMatchmakingServer/frontend (React / Vite / TypeScript)
+#   - mcServer (lokale PaperMC/Spigot-Serverinstanz)
+########################################
+
+########################################
+# Secrets & Environment
+########################################
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*secrets*
+
+########################################
+# OS-Dateien
+########################################
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+########################################
+# Editor / IDE
+########################################
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/*
+!.vscode/extensions.json
+*.sublime-project
+*.sublime-workspace
+.console_history
+
+########################################
+# Logs
+########################################
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+
+########################################
+# Java / Maven (mcMatchMakingPlugin)
+########################################
+mcMatchMakingPlugin/target/
+mcMatchMakingPlugin/*.class
+mcMatchMakingPlugin/dependency-reduced-pom.xml
+mcMatchMakingPlugin/*.iml
+mcMatchMakingPlugin/.mvn/
+mcMatchMakingPlugin/mvnw
+mcMatchMakingPlugin/mvnw.cmd
+*.jar
+!mcServer/plugins/**/config.yml
+
+########################################
+# Node.js / TypeScript (backend & frontend)
+########################################
+node_modules/
+dist/
+dist-ssr/
+build/
+*.tsbuildinfo
+.npm/
+.pnpm-store/
+*.local
+
+# SQLite Datenbank (Laufzeitdaten, nicht versionieren)
+mcMatchmakingServer/backend/*.db
+mcMatchmakingServer/backend/*.db-journal
+mcMatchmakingServer/backend/*.sqlite
+mcMatchmakingServer/backend/*.sqlite3
+
+# Öffentlich generierte / hochgeladene Dateien im Backend
+mcMatchmakingServer/backend/public/uploads/
+
+# Vite / Frontend Build-Artefakte
+mcMatchmakingServer/frontend/dist/
+mcMatchmakingServer/frontend/.vite/
+
+########################################
+# Minecraft Server Runtime (mcServer)
+# Dieser Ordner enthält eine lauffähige lokale
+# PaperMC/Spigot-Instanz mit generierten Welten,
+# heruntergeladenen Server-Jars und Spielerdaten –
+# all das gehört nicht ins Repository.
+########################################
+mcServer/*.jar
+mcServer/cache/
+mcServer/libraries/
+mcServer/logs/
+mcServer/versions/
+mcServer/world/
+mcServer/world_nether/
+mcServer/world_the_end/
+mcServer/arena_template/
+mcServer/game_*/
+mcServer/plugins/*.jar
+mcServer/plugins/*/
+!mcServer/plugins/mcMatchMakingPlugin/
+
+# Spieler-/Serverstatusdateien (lokal, nicht versionsrelevant)
+mcServer/banned-ips.json
+mcServer/banned-players.json
+mcServer/ops.json
+mcServer/usercache.json
+mcServer/whitelist.json
+mcServer/version_history.json
+mcServer/.console_history
+mcServer/eula.txt
+
+########################################
+# Sonstiges
+########################################
+*.bak
+*.tmp
+*.swp
+coverage/
+.env.local

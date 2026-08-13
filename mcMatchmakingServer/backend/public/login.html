@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Login</title>
+    </head>
+    <body>
+        <dvi style="height: 100vh; width: 100vw; display: flex; flex-direction: column; align-items: center;">
+            <h2 style="margin-top: 20vh;">Login</h2>
+            <div style="display: flex;">
+                <input style="margin-right: 5px;" id="playerIdInput" placeholder="Player ID"/>
+                <button onclick="login()">Login</button>
+            </div>
+            <p hidden style="color: red;" id="errorDisplay"></p>
+        </dvi>
+
+        <script>
+        const playerIdInputElement = document.getElementById("playerIdInput");
+        const errorDisplayElement = document.getElementById("errorDisplay");
+
+        async function login() {
+          if (!playerIdInputElement.value) return;
+          document.cookie = `playerId=${playerIdInputElement.value}; path=`;
+          checkPlayerId();
+        }
+
+        async function checkPlayerId() {
+          const resp = await fetch("/api/frontend/getPlayer");
+          if (resp.status == 200) {
+            errorDisplayElement.hidden = true;
+            document.location = "/";
+          } else {
+            errorDisplayElement.innerText = "Wrong User ID!";
+            errorDisplayElement.hidden = false;
+            document.cookie = `playerId=; path=`;
+          }
+        }
+        </script>
+    </body>
+</html>

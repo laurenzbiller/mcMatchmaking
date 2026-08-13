@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+a {
+  color: revert;
+  text-decoration: revert;
+}
+
+a:hover::before {
+  content: "=> ";
+}
+
+input {
+    all: revert;
+}
+
+body {
+  font-family: 'Times New Roman', Times, serif;
+  text-align: center;
+}
